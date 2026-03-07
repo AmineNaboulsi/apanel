@@ -54,7 +54,7 @@ jobs:
           key: node-modules-${{ hashFiles('**/package-lock.json') }}
 
       - name: Build Angular app (production)
-        run: npm run build -- --configuration production
+        run: npx ng build --configuration production  # ← fixed
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -99,7 +99,7 @@ jobs:
           images: ${{ steps.lowercase.outputs.image }}
           tags: |
             type=raw,value=latest
-            type=sha,prefix=sha-        # e.g. sha-a1b2c3d  ← great for rollbacks
+            type=sha,prefix=sha-
 
       - name: Build and Push Docker image
         uses: docker/build-push-action@v5
