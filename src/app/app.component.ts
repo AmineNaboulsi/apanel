@@ -4,13 +4,14 @@ import { SidebarComponent } from "./layout/sidebar/sidebar.component";
 import { HeaderComponent } from './layout/header/header.component';
 import { FooterComponent } from './layout/footer/footer.component';
 import { LogsPanelComponent } from './components/logs/logs-panel.component';
+import { SileoToasterComponent } from './components/sileo-toaster/sileo-toaster.component';
 import { LogPanelService } from './services/logs/log-panel.service';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, SidebarComponent, HeaderComponent, FooterComponent, LogsPanelComponent],
+  imports: [RouterOutlet, SidebarComponent, HeaderComponent, FooterComponent, LogsPanelComponent, SileoToasterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
