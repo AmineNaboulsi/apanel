@@ -1,0 +1,46 @@
+<div class="resources-container">
+    <div class="resources-header">
+      <h2>Configure Resources</h2>
+      <p>Set compute and storage resources for your database instance</p>
+    </div>
+  
+    <!-- Preset Configurations -->
+    <div class="presets-section">
+      <div class="presets-grid">
+        @for (preset of presets; track preset.name) {
+          <button
+            type="button"
+            class="preset-card"
+            [class.selected]="isPresetSelected(preset.name)"
+            (click)="applyPreset(preset)"
+          >
+            <div class="preset-name">{{ preset.name }}</div>
+            <div class="preset-details">
+              <div class="preset-detail-item">
+                <span class="preset-label">Storage:</span>
+                <span class="preset-value">{{ preset.storage_gb }} GB</span>
+              </div>
+              <div class="preset-detail-item">
+                <span class="preset-label">CPU:</span>
+                <span class="preset-value">{{ preset.cpu_min_cores }} - {{ preset.cpu_max_cores }} cores</span>
+              </div>
+              <div class="preset-detail-item">
+                <span class="preset-label">Memory:</span>
+                <span class="preset-value">{{ preset.memory_min_mb }} - {{ preset.memory_max_mb }} MB</span>
+              </div>
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+  
+    <!-- Hidden form for data binding -->
+    <form [formGroup]="resourcesForm" class="resources-form" style="display: none;">
+      <input type="hidden" formControlName="storage_gb" />
+      <input type="hidden" formControlName="cpu_min_cores" />
+      <input type="hidden" formControlName="cpu_max_cores" />
+      <input type="hidden" formControlName="memory_min_mb" />
+      <input type="hidden" formControlName="memory_max_mb" />
+    </form>
+  </div>
+  

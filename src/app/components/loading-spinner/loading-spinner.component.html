@@ -1,0 +1,8 @@
+<div [class]="'loading-container' + (fullScreen ? ' full-screen' : '') + (overlay ? ' overlay' : '')">
+  <div class="loading-content">
+    <div [class]="'spinner spinner-' + size"></div>
+    @if (message) {
+      <p [class]="'loading-message message-' + size">{{ message }}</p>
+    }
+  </div>
+</div>

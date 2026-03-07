@@ -1,0 +1,44 @@
+<header class="bg-white shadow-sm sticky top-0 z-50">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+
+      <!-- Left: Burger Menu (Mobile) + Logo + Site Name -->
+      <div class="flex items-center space-x-3">
+        <!-- Burger Menu Button (Mobile Only) -->
+        <button
+          *ngIf="isLoggedIn"
+          (click)="toggleSidebar()"
+          class="lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+          aria-label="Toggle menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+        
+        <a routerLink="/databases" class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+            <span class="text-white font-bold text-xl">A</span>
+          </div>
+          <span class="text-xl font-bold text-gray-900">Hosting</span>
+        </a>
+      </div>
+
+      <!-- Right: Logout -->
+      <ng-container *ngIf="isLoggedIn; else loginButton">
+        <button
+          (click)="logout()"
+          class="px-4 py-2 text-sm text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">
+          Logout
+        </button>
+      </ng-container>
+      <ng-template #loginButton>
+        <button
+          (click)="login()"
+          class="px-4 py-2 text-sm text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
+          Login
+        </button>
+      </ng-template>
+
+    </div>
+  </nav>
+</header>

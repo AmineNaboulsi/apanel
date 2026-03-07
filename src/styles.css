@@ -1,0 +1,5 @@
+/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+/* Global tooltip styles */
+@import "./app/directives/tooltip.directive.css";

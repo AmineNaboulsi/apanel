@@ -1,0 +1,423 @@
+<div class="mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-2xl font-semibold text-gray-900">Create Application Service</h1>
+    <p class="text-sm text-gray-500 mt-1">Deploy your application using Docker images or GitHub builds</p>
+  </div>
+
+  <!-- Step Tabs -->
+  <div class="flex items-center gap-1 border-b border-gray-200 mb-8">
+    @for (stepNum of [1, 2, 3]; track stepNum) {
+      <button
+        type="button"
+        class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors duration-150"
+        [class.border-blue-600]="currentStep === stepNum"
+        [class.text-blue-600]="currentStep === stepNum"
+        [class.border-transparent]="currentStep !== stepNum"
+        [class.text-gray-400]="!isStepComplete(stepNum) && currentStep !== stepNum"
+        [class.text-gray-600]="isStepComplete(stepNum) && currentStep !== stepNum"
+        [class.cursor-not-allowed]="!isStepAccessible(stepNum)"
+        (click)="goToStep(stepNum)"
+        [disabled]="!isStepAccessible(stepNum)"
+      >
+        @if (isStepComplete(stepNum) && currentStep !== stepNum) {
+          <lucide-icon [img]="CheckCircle2" [size]="15" class="text-blue-500 shrink-0"></lucide-icon>
+        } @else {
+          <span class="text-xs opacity-60">{{ stepNum }}</span>
+        }
+        {{ getStepTitle(stepNum) }}
+      </button>
+    }
+  </div>
+
+  <!-- Step Content -->
+      <!-- Step 1: Basic Information -->
+      @if (currentStep === 1) {
+        <div class="step-panel">
+          <h2 class="step-panel-title">Basic Information</h2>
+          <p class="step-panel-description">Provide basic details about your application service.</p>
+
+          <div class="form-group">
+            <label class="form-label">
+              Application Name <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="projectData.name"
+              (input)="validateStep1()"
+              placeholder="my-app-service"
+              class="form-input"
+              [class.error]="!step1Valid && projectData.name && projectData.name.length > 0">
+            @if (!step1Valid && projectData.name && projectData.name.length > 0) {
+              <p class="form-error">Service name is required</p>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea
+              [(ngModel)]="projectData.description"
+              rows="4"
+              placeholder="Optional description for your application service"
+              class="form-textarea"></textarea>
+          </div>
+
+          <!-- Registry Type and Image Source -->
+          <div class="form-group">
+            <label class="form-label">
+              Registry Type: <span class="registry-type-label">{{ imageSource === 'public' ? 'public' : 'private' }}</span>
+            </label>
+            <div class="form-group">
+              <label class="form-label">
+                Image Source <span class="required">*</span>
+              </label>
+            <div class="radio-group-vertical">
+              <label class="radio-option-vertical">
+                <input
+                  type="radio"
+                  name="imageSource"
+                  value="public"
+                  [(ngModel)]="imageSource"
+                  (change)="onImageSourceChange()">
+                <div class="radio-content">
+                  <span class="radio-label">Public</span>
+                  <span class="radio-description">Docker Hub, ghcr.io</span>
+                </div>
+              </label>
+              <label class="radio-option-vertical">
+                <input
+                  type="radio"
+                  name="imageSource"
+                  value="private"
+                  [(ngModel)]="imageSource"
+                  (change)="onImageSourceChange()">
+                <div class="radio-content">
+                  <span class="radio-label">Private</span>
+                  <span class="radio-description">GitLab, custom registry</span>
+                </div>
+              </label>
+            </div>
+            </div>
+          </div>
+
+          <!-- Private Registry Fields -->
+          @if (imageSource === 'private') {
+            <div class="registry-box">
+              <div class="form-group">
+                <label class="form-label">
+                  Registry URL <span class="required">*</span>
+                </label>
+                <input
+                  type="text"
+                  [(ngModel)]="registryUrl"
+                  (input)="validateStep1()"
+                  placeholder="registry.gitlab.com"
+                  class="form-input"
+                  [class.error]="!validateRegistryFields() && registryUrl && registryUrl.length > 0">
+                @if (!validateRegistryFields() && registryUrl && registryUrl.length > 0) {
+                  <p class="form-error">Registry URL is required</p>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  Username <span class="required">*</span>
+                </label>
+                <input
+                  type="text"
+                  [(ngModel)]="projectData.registry_username"
+                  (input)="validateStep1()"
+                  placeholder="Enter registry username"
+                  class="form-input"
+                  [class.error]="!validateRegistryFields() && projectData.registry_username && projectData.registry_username.length > 0">
+                @if (!validateRegistryFields() && projectData.registry_username && projectData.registry_username.length > 0) {
+                  <p class="form-error">Username is required</p>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  Password <span class="required">*</span>
+                </label>
+                <input
+                  type="password"
+                  [(ngModel)]="projectData.registry_password"
+                  (input)="validateStep1()"
+                  placeholder="Enter registry password"
+                  class="form-input"
+                  [class.error]="!validateRegistryFields() && projectData.registry_password && projectData.registry_password.length > 0">
+                @if (!validateRegistryFields() && projectData.registry_password && projectData.registry_password.length > 0) {
+                  <p class="form-error">Password is required</p>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Environment Variables -->
+          <div class="form-group">
+            <div class="flex items-center justify-between mb-3">
+              <label class="form-label mb-0">Environment Variables (optional)</label>
+              <button
+                type="button"
+                (click)="addEnvironmentVariable()"
+                class="btn-add-env">
+                <lucide-icon [img]="Plus" [size]="14"></lucide-icon>
+                Add Variable
+              </button>
+            </div>
+
+            @if (environmentVariables.length > 0) {
+              <div class="env-vars-list">
+                @for (envVar of environmentVariables; track $index) {
+                  <div class="env-var-item">
+                    <div class="form-row">
+                      <div class="form-group mb-0">
+                        <input
+                          type="text"
+                          [(ngModel)]="envVar.key"
+                          placeholder="Key"
+                          class="form-input">
+                      </div>
+                      <div class="form-group mb-0">
+                        <div class="flex items-center gap-2">
+                          <input
+                            type="text"
+                            [(ngModel)]="envVar.value"
+                            placeholder="Value"
+                            class="form-input">
+                          <button
+                            type="button"
+                            (click)="removeEnvironmentVariable($index)"
+                            class="btn-remove-env">
+                            <lucide-icon [img]="X" [size]="14"></lucide-icon>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="form-hint">No environment variables added. Click "Add Variable" to add one.</p>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Step 2: Deployment Configuration -->
+      @if (currentStep === 2) {
+        <div class="step-panel">
+          <h2 class="step-panel-title">Deployment Configuration</h2>
+          <p class="step-panel-description">Configure how your application will be deployed.</p>
+
+          <div class="form-group">
+            <label class="form-label">
+              Deployment Mode <span class="required">*</span>
+            </label>
+            <select
+              [(ngModel)]="projectData.deployment_mode"
+              (change)="validateStep2()"
+              class="form-select">
+              <option value="DOCKER_IMAGE">Docker Image</option>
+              <option value="GITHUB_BUILD">GitHub Build</option>
+            </select>
+          </div>
+
+          @if (projectData.deployment_mode === 'DOCKER_IMAGE') {
+            <div class="form-group">
+              <label class="form-label">
+                Docker Image <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                [(ngModel)]="projectData.docker_image"
+                (input)="validateStep2()"
+                placeholder="nginx:latest"
+                class="form-input"
+                [class.error]="!step2Valid && projectData.docker_image && projectData.docker_image.length > 0">
+              @if (!step2Valid && projectData.docker_image && projectData.docker_image.length > 0) {
+                <p class="form-error">Docker image is required</p>
+              }
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Image Tag</label>
+                <input
+                  type="text"
+                  [(ngModel)]="projectData.docker_image_tag"
+                  placeholder="latest"
+                  class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Port</label>
+                <input
+                  type="number"
+                  [(ngModel)]="projectData.docker_image_port"
+                  placeholder="8080"
+                  class="form-input">
+              </div>
+            </div>
+          }
+
+          @if (projectData.deployment_mode === 'GITHUB_BUILD') {
+            <div class="info-box">
+              <p>GitHub Build configuration will be available in a future update.</p>
+            </div>
+            
+            <!-- Example: Coming Soon Button with Tooltip -->
+            <div class="form-group mt-4">
+              <button
+                type="button"
+                [appTooltip]="'Coming Soon'"
+                [tooltipDisabled]="true"
+                tooltipPosition="top"
+                class="px-4 py-2 text-sm font-medium bg-gray-400 text-white rounded-lg
+                       opacity-60 transition-colors">
+                Configure GitHub Build
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Step 3: Resources -->
+      @if (currentStep === 3) {
+        <div class="step-panel">
+          <h2 class="step-panel-title">Resource Configuration</h2>
+          <p class="step-panel-description">Set CPU and memory limits for your application service.</p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">
+                CPU <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                [(ngModel)]="projectData.resource_cpu"
+                (input)="validateStep3()"
+                placeholder="0.5"
+                class="form-input">
+              <p class="form-hint">e.g., 0.5, 1, 2</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                Memory <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                [(ngModel)]="projectData.resource_memory"
+                (input)="validateStep3()"
+                placeholder="512Mi"
+                class="form-input">
+              <p class="form-hint">e.g., 512Mi, 1Gi, 2Gi</p>
+            </div>
+          </div>
+
+          <!-- Review Summary -->
+          <div class="review-summary">
+            <h3 class="summary-title">Review Summary</h3>
+            <div class="summary-item">
+              <span class="summary-label">Service Name:</span>
+              <span class="summary-value">{{ projectData.name }}</span>
+            </div>
+            @if (projectData.description) {
+              <div class="summary-item">
+                <span class="summary-label">Description:</span>
+                <span class="summary-value">{{ projectData.description }}</span>
+              </div>
+            }
+            <div class="summary-item">
+              <span class="summary-label">Deployment Mode:</span>
+              <span class="summary-value">{{ projectData.deployment_mode === 'DOCKER_IMAGE' ? 'Docker Image' : 'GitHub Build' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Registry Type:</span>
+              <span class="summary-value">{{ imageSource === 'public' ? 'Public' : 'Private' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Image Source:</span>
+              <span class="summary-value">{{ imageSource === 'public' ? 'Public (Docker Hub, ghcr.io)' : 'Private (GitLab, custom registry)' }}</span>
+            </div>
+            @if (imageSource === 'private') {
+              <div class="summary-item">
+                <span class="summary-label">Registry URL:</span>
+                <span class="summary-value">{{ registryUrl }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Registry Username:</span>
+                <span class="summary-value">{{ projectData.registry_username || 'Not set' }}</span>
+              </div>
+            }
+            @if (projectData.deployment_mode === 'DOCKER_IMAGE') {
+              <div class="summary-item">
+                <span class="summary-label">Docker Image:</span>
+                <span class="summary-value">{{ projectData.docker_image }}:{{ projectData.docker_image_tag }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Port:</span>
+                <span class="summary-value">{{ projectData.docker_image_port }}</span>
+              </div>
+            }
+            <div class="summary-item">
+              <span class="summary-label">CPU:</span>
+              <span class="summary-value">{{ projectData.resource_cpu }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Memory:</span>
+              <span class="summary-value">{{ projectData.resource_memory }}</span>
+            </div>
+            @if (environmentVariables.length > 0) {
+              <div class="summary-item">
+                <span class="summary-label">Environment Variables:</span>
+                <span class="summary-value">{{ validEnvironmentVariablesCount }} variable(s)</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+  <!-- Error -->
+  @if (submissionError) {
+    <div class="flex items-center gap-2 mt-4 text-sm text-red-600">
+      <lucide-icon [img]="AlertCircle" [size]="15" class="shrink-0"></lucide-icon>
+      {{ submissionError }}
+    </div>
+  }
+
+  <!-- Actions -->
+  <div class="flex justify-between mt-8 pt-4 border-t border-gray-100">
+    <button
+      type="button"
+      class="text-sm text-gray-500 hover:text-gray-700 disabled:opacity-30 transition-colors"
+      (click)="previousStep()"
+      [disabled]="currentStep === 1 || isSubmitting">
+      ← Back
+    </button>
+
+    @if (currentStep < totalSteps) {
+      <button
+        type="button"
+        class="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg
+               hover:bg-blue-700 disabled:opacity-40 transition-colors"
+        (click)="nextStep()"
+        [disabled]="!step1Valid || (currentStep === 2 && !step2Valid) || isSubmitting">
+        Next →
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-blue-600 text-white
+               rounded-lg hover:bg-blue-700 disabled:opacity-40 transition-colors"
+        (click)="onSubmit()"
+        [disabled]="!step3Valid || isSubmitting">
+        @if (isSubmitting) {
+          <lucide-icon [img]="Loader2" [size]="14" class="animate-spin"></lucide-icon>
+          Creating...
+        } @else {
+          Create Service
+        }
+      </button>
+    }
+  </div>
+</div>

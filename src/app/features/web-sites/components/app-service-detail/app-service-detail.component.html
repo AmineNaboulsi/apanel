@@ -1,0 +1,221 @@
+<div class="app-service-detail-page">
+  @if (loading) {
+    <div class="loading-container">
+      <app-loading-spinner message="Loading application service..." size="medium"></app-loading-spinner>
+    </div>
+  } @else if (error) {
+    <div class="error-container">
+      <div class="error-message">
+        <svg class="error-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <p>{{ error }}</p>
+        <a routerLink="/applications" class="back-link">← Back to Application Services</a>
+      </div>
+    </div>
+  } @else if (project) {
+    <!-- Header Section -->
+    <div class="detail-header">
+      <div class="header-left">
+        <div class="header-icon">
+          <span class="icon-emoji">{{ getDeploymentModeIcon(project.deployment_mode) }}</span>
+        </div>
+        <div>
+          <h1 class="service-name">{{ project.name }}</h1>
+          <span [class]="'status-badge ' + getStatusColor('active')">
+            {{ getDisplayStatus('active') }}
+          </span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <!-- Restart & Stop: MANAGE or ADMIN -->
+        <button *appHasRole="['APP_SERVICE_MANAGE', 'ADMIN']"
+                class="action-btn action-btn-outline" (click)="restartService()" title="Restart">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          Restart
+        </button>
+        <button *appHasRole="['APP_SERVICE_MANAGE', 'ADMIN']"
+                class="action-btn action-btn-outline" (click)="stopService()" title="Stop">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path>
+          </svg>
+          Stop
+        </button>
+        <!-- Logs: visible to any App Services role -->
+        <button class="action-btn action-btn-outline" (click)="openLogs()" title="Logs">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          Logs
+        </button>
+        <!-- Settings: MANAGE or ADMIN -->
+        <button *appHasRole="['APP_SERVICE_MANAGE', 'ADMIN']"
+                class="action-btn action-btn-outline" title="Settings">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-container">
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'overview'"
+        (click)="setActiveTab('overview')">
+        Overview
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'metrics'"
+        (click)="setActiveTab('metrics')">
+        Metrics
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'logs'"
+        (click)="setActiveTab('logs')">
+        Logs
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'environment'"
+        (click)="setActiveTab('environment')">
+        Environment
+      </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      @if (activeTab === 'overview') {
+        <div class="config-section">
+          <div class="config-card">
+            <h3 class="config-title">Service Details</h3>
+            <div class="config-item">
+              <span class="config-label">Name:</span>
+              <span class="config-value">{{ project.name }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Reference:</span>
+              <span class="config-value">{{ project.reference || 'N/A' }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Deployment Mode:</span>
+              <span class="config-value">{{ getDeploymentModeDisplayName(project.deployment_mode) }}</span>
+            </div>
+            @if (project.description) {
+              <div class="config-item">
+                <span class="config-label">Description:</span>
+                <span class="config-value">{{ project.description }}</span>
+              </div>
+            }
+          </div>
+
+          @if (project.deployment_mode === 'DOCKER_IMAGE' && project.docker_image) {
+            <div class="config-card">
+              <h3 class="config-title">Docker Configuration</h3>
+              <div class="config-item">
+                <span class="config-label">Docker Image:</span>
+                <span class="config-value">{{ project.docker_image }}</span>
+              </div>
+            </div>
+          }
+
+          <div class="config-card">
+            <h3 class="config-title">Resource Limits</h3>
+            <div class="config-item">
+              <span class="config-label">CPU:</span>
+              <span class="config-value">{{ project.resource_cpu || 'N/A' }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Memory:</span>
+              <span class="config-value">{{ project.resource_memory || 'N/A' }}</span>
+            </div>
+          </div>
+
+          <div class="config-card">
+            <h3 class="config-title">Timestamps</h3>
+            <div class="config-item">
+              <span class="config-label">Created:</span>
+              <span class="config-value">{{ getFormattedDate(project.createdAt) }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Updated:</span>
+              <span class="config-value">{{ getFormattedDate(project.updatedAt) }}</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'metrics') {
+        <div class="metrics-placeholder">
+          <p>Metrics visualization will be displayed here</p>
+        </div>
+      }
+
+      @if (activeTab === 'logs') {
+        <div class="logs-container">
+          @if (logsLoading) {
+            <div class="logs-loading">
+              <p>Loading logs...</p>
+            </div>
+          } @else if (logsError) {
+            <div class="logs-error">
+              <p>{{ logsError }}</p>
+              <button class="retry-btn" (click)="loadLogs()">Retry</button>
+            </div>
+          } @else if (logs.length > 0) {
+            <div class="logs-viewer">
+              <div class="logs-header">
+                <span class="logs-count">{{ logs.length }} log lines</span>
+                <button class="refresh-btn" (click)="loadLogs()" title="Refresh logs">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                  </svg>
+                  Refresh
+                </button>
+              </div>
+              <div class="logs-content">
+                @for (log of logs; track $index) {
+                  <div class="log-line">{{ log }}</div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="logs-empty">
+              <p>No logs available</p>
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTab === 'environment') {
+        <div class="environment-container">
+          @if (project.environment_variables && project.environment_variables.length > 0) {
+            <div class="env-vars-card">
+              <h3 class="env-vars-title">Environment Variables</h3>
+              <div class="env-vars-list">
+                @for (envVar of project.environment_variables; track $index) {
+                  <div class="env-var-row">
+                    <div class="env-var-key">{{ envVar.key }}</div>
+                    <div class="env-var-value">{{ envVar.value }}</div>
+                  </div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="environment-placeholder">
+              <p>No environment variables configured</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

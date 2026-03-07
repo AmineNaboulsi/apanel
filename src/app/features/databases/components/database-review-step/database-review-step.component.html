@@ -1,0 +1,66 @@
+<div class="review-container">
+    <div class="review-header">
+      <h2 class="text-2xl font-semibold text-gray-900 mb-2">Review & Submit</h2>
+      <p class="text-gray-600">Review your database configuration before provisioning</p>
+    </div>
+  
+    @if (payload) {
+      <div class="review-content">
+        <!-- Configuration Summary -->
+        <div class="summary-section">
+          <h3 class="section-title">Configuration Summary</h3>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="summary-label">Database Type:</span>
+              <span class="summary-value">{{ getFieldValue('type') }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Version:</span>
+              <span class="summary-value">{{ getFieldValue('version') }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Name:</span>
+              <span class="summary-value">{{ getFieldValue('name') }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Database Name:</span>
+              <span class="summary-value">{{ getFieldValue('database_name') }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Username:</span>
+              <span class="summary-value">{{ getFieldValue('username') }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Password:</span>
+              <span class="summary-value">{{ getFieldValue('password') }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Storage Size:</span>
+              <span class="summary-value">{{ getFieldValue('storage_size') }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">CPU:</span>
+              <span class="summary-value">{{ getFieldValue('cpu_request') }} / {{ getFieldValue('cpu_limit') }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Memory:</span>
+              <span class="summary-value">{{ getFieldValue('memory_request') }} / {{ getFieldValue('memory_limit') }}</span>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Loading State -->
+        @if (isSubmitting) {
+          <div class="submitting-indicator">
+            <div class="spinner"></div>
+            <p class="submitting-text">Provisioning database...</p>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="no-data">
+        <p class="text-gray-500">No configuration data available</p>
+      </div>
+    }
+  </div>
+  

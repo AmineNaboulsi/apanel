@@ -1,0 +1,19 @@
+<div class="logs-tabs-container">
+  <div class="logs-tabs-scroll">
+    <div 
+      *ngFor="let session of sessions; trackBy: trackBySessionId"
+      class="logs-tab"
+      [class.active]="session.id === activeSessionId"
+      (click)="setActiveSession(session.id)">
+      <span class="logs-tab-name">{{ getSessionDisplayName(session) }}</span>
+      <button 
+        class="logs-tab-close"
+        (click)="closeSession(session.id, $event)"
+        title="Close tab">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>

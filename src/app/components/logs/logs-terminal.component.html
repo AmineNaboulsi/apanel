@@ -1,0 +1,102 @@
+<div class="logs-terminal-container">
+  <!-- Terminal Output Area -->
+  <div 
+    class="logs-terminal-output" 
+    #terminalOutput 
+    [class.loading]="loading"
+    (scroll)="onScroll()">
+    @if (loading) {
+      <div class="logs-empty-message">
+        Loading logs...
+      </div>
+    } @else if (logs.length === 0) {
+      <div class="logs-empty-message">
+        There are no log entries to show in the current range.
+      </div>
+    } @else {
+      <div class="logs-content">
+        <div class="logs-line" *ngFor="let log of logs; trackBy: trackByIndex">
+          {{ log }}
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Scroll to Bottom Button -->
+  @if (showScrollToBottom && logs.length > 0) {
+    <button 
+      class="scroll-to-bottom-btn"
+      (click)="scrollToBottom()"
+      title="Scroll to bottom">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+      </svg>
+    </button>
+  }
+
+  <!-- Terminal Footer Controls -->
+  <!-- <div class="logs-terminal-footer">
+    <div class="logs-footer-left">
+      <span class="logs-version">v2.13.2</span>
+      <select class="logs-container-select" [(ngModel)]="selectedContainer">
+        <option value="updater">Container: updater</option>
+        <option value="main">Container: main</option>
+      </select>
+    </div>
+    
+    <div class="logs-footer-center">
+      <button 
+        class="logs-footer-btn logs-btn-primary"
+        [class.active]="autoScroll"
+        (click)="toggleFollow()">
+        Follow
+      </button>
+      <button 
+        class="logs-footer-btn logs-btn-primary"
+        (click)="clearLogs()">
+        Clear
+      </button>
+      <button 
+        class="logs-footer-btn logs-btn-primary"
+        (click)="downloadLogs()"
+        [disabled]="logs.length === 0">
+        Download
+      </button>
+      <label class="logs-checkbox-label">
+        <input 
+          type="checkbox" 
+          class="logs-checkbox"
+          [(ngModel)]="usePreviousContainer">
+        <span>Use Previous Container</span>
+      </label>
+      <button 
+        class="logs-footer-btn logs-btn-icon"
+        title="Settings">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+      </button>
+      <button 
+        class="logs-footer-btn logs-btn-icon"
+        title="Scroll to top"
+        (click)="scrollToTop()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="logs-footer-right">
+      <input 
+        type="text" 
+        class="logs-filter-input" 
+        placeholder="Filter">
+      <button 
+        class="logs-status-btn"
+        [class]="getStatusButtonClass()">
+        {{ getStatusText() }}
+      </button>
+    </div>
+  </div> -->
+</div>

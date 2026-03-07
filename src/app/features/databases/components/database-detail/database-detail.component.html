@@ -1,0 +1,310 @@
+<div class="database-detail-page">
+  @if (loading) {
+    <div class="loading-container">
+      <app-loading-spinner message="Loading database..." size="medium"></app-loading-spinner>
+    </div>
+  } @else if (error) {
+    <div class="error-container">
+      <div class="error-message">
+        <svg class="error-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <p>{{ error }}</p>
+        <a routerLink="/databases" class="back-link">← Back to Databases</a>
+      </div>
+    </div>
+  } @else if (database) {
+    <!-- Header Section -->
+    <div class="detail-header">
+      <div class="header-left">
+        <h1 class="database-name">{{ database.name }}</h1>
+        <span [class]="'status-badge ' + getStatusColor(database.status)">
+          {{ getDisplayStatus(database.status, database.status_message) }}
+        </span>
+      </div>
+      <div class="header-actions">
+        <!-- Restart & Stop: DATABASE_MANAGE or ADMIN -->
+        <button *appHasRole="['DATABASE_MANAGE', 'ADMIN']"
+                class="action-btn action-btn-outline" (click)="restartDatabase()" title="Restart">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          Restart
+        </button>
+        <button *appHasRole="['DATABASE_MANAGE', 'ADMIN']"
+                class="action-btn action-btn-outline" (click)="stopDatabase()" title="Stop">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path>
+          </svg>
+          Stop
+        </button>
+        <!-- Logs: visible to any Database role -->
+        <button class="action-btn action-btn-outline" (click)="openLogs()" title="Logs">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          Logs
+        </button>
+        <!-- Settings: DATABASE_MANAGE or ADMIN -->
+        <button *appHasRole="['DATABASE_MANAGE', 'ADMIN']"
+                class="action-btn action-btn-outline" title="Settings">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-container">
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'overview'"
+        (click)="setActiveTab('overview')">
+        Overview
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'metrics'"
+        (click)="setActiveTab('metrics')">
+        Metrics
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'logs'"
+        (click)="setActiveTab('logs')">
+        Logs
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'backups'"
+        (click)="setActiveTab('backups')">
+        Backups
+      </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      @if (activeTab === 'overview') {
+        <div class="config-section">
+          <div class="config-card">
+            <h3 class="config-title">Connection Details</h3>
+            <div class="config-item">
+              <span class="config-label">Host:</span>
+              <span class="config-value">{{ database.host || 'N/A' }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Port:</span>
+              <span class="config-value">{{ database.port || database.node_port || 'N/A' }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Database Name:</span>
+              <span class="config-value">{{ database.database_name || 'N/A' }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Username:</span>
+              <span class="config-value">{{ database.username || 'N/A' }}</span>
+            </div>
+          </div>
+
+          <div class="config-card">
+            <h3 class="config-title">Resource Limits</h3>
+            <div class="config-item">
+              <span class="config-label">CPU Request:</span>
+              <span class="config-value">{{ database.cpu_request || 'N/A' }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">CPU Limit:</span>
+              <span class="config-value">{{ database.cpu_limit || 'N/A' }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Memory Request:</span>
+              <span class="config-value">{{ database.memory_request || 'N/A' }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Memory Limit:</span>
+              <span class="config-value">{{ database.memory_limit || 'N/A' }}</span>
+            </div>
+            <div class="config-item">
+              <span class="config-label">Storage Size:</span>
+              <span class="config-value">{{ database.storage_size || 'N/A' }}</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'metrics') {
+        <div class="metrics-container">
+          <!-- CPU Usage Chart -->
+          <div class="metrics-chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">CPU Usage</h3>
+              @if (cpuMetrics.length > 0) {
+                <span class="chart-current-value">{{ cpuMetrics[cpuMetrics.length - 1].value.toFixed(2) }} m</span>
+              }
+            </div>
+            <div class="chart-container">
+              @if (cpuMetrics.length > 0) {
+                <svg class="chart-svg" viewBox="0 0 400 200" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="cpuGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" style="stop-color:#2563eb;stop-opacity:0.3" />
+                      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:0" />
+                    </linearGradient>
+                  </defs>
+                  <g class="chart-grid">
+                    @for (i of [0, 1, 2, 3, 4]; track i) {
+                      <line [attr.x1]="0" [attr.y1]="i * 50" [attr.x2]="400" [attr.y2]="i * 50" stroke="#e5e7eb" stroke-width="1" />
+                    }
+                  </g>
+                  <path 
+                    [attr.d]="getCpuChartPath()" 
+                    fill="url(#cpuGradient)" 
+                    class="chart-fill" />
+                  <path 
+                    [attr.d]="getCpuChartLinePath()" 
+                    fill="none" 
+                    stroke="#2563eb" 
+                    stroke-width="2" 
+                    class="chart-line" />
+                </svg>
+              } @else {
+                <div class="chart-empty">
+                  <p>Loading metrics...</p>
+                </div>
+              }
+            </div>
+            <div class="chart-footer">
+              <span class="chart-label">Millicores (m)</span>
+              <span class="chart-update-time">
+                @if (cpuMetrics.length > 0) {
+                  Updated: {{ formatTime(cpuMetrics[cpuMetrics.length - 1].time) }}
+                }
+              </span>
+            </div>
+          </div>
+
+          <!-- Memory Usage Chart -->
+          <div class="metrics-chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">Memory Usage</h3>
+              @if (memoryMetrics.length > 0) {
+                <span class="chart-current-value">{{ memoryMetrics[memoryMetrics.length - 1].value.toFixed(2) }} MB</span>
+              }
+            </div>
+            <div class="chart-container">
+              @if (memoryMetrics.length > 0) {
+                <svg class="chart-svg" viewBox="0 0 400 200" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="memoryGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" style="stop-color:#10b981;stop-opacity:0.3" />
+                      <stop offset="100%" style="stop-color:#10b981;stop-opacity:0" />
+                    </linearGradient>
+                  </defs>
+                  <g class="chart-grid">
+                    @for (i of [0, 1, 2, 3, 4]; track i) {
+                      <line [attr.x1]="0" [attr.y1]="i * 50" [attr.x2]="400" [attr.y2]="i * 50" stroke="#e5e7eb" stroke-width="1" />
+                    }
+                  </g>
+                  <path 
+                    [attr.d]="getMemoryChartPath()" 
+                    fill="url(#memoryGradient)" 
+                    class="chart-fill" />
+                  <path 
+                    [attr.d]="getMemoryChartLinePath()" 
+                    fill="none" 
+                    stroke="#10b981" 
+                    stroke-width="2" 
+                    class="chart-line" />
+                </svg>
+              } @else {
+                <div class="chart-empty">
+                  <p>Loading metrics...</p>
+                </div>
+              }
+            </div>
+            <div class="chart-footer">
+              <span class="chart-label">Memory (MB)</span>
+              <span class="chart-update-time">
+                @if (memoryMetrics.length > 0) {
+                  Updated: {{ formatTime(memoryMetrics[memoryMetrics.length - 1].time) }}
+                }
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'logs') {
+        <div class="logs-container">
+          <div class="logs-header">
+            <div class="logs-header-left">
+              <h3 class="logs-title">Database Logs</h3>
+              @if (logs.length > 0) {
+                <span class="logs-count">{{ logs.length }} lines</span>
+              }
+            </div>
+            <div class="logs-header-actions">
+              <button 
+                class="logs-action-btn"
+                [class.active]="autoRefreshLogs"
+                (click)="toggleAutoRefresh()"
+                title="Toggle auto-refresh">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Auto-refresh
+              </button>
+              <button 
+                class="logs-action-btn"
+                (click)="refreshLogs()"
+                title="Refresh logs">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Refresh
+              </button>
+              <button 
+                class="logs-action-btn"
+                (click)="clearLogs()"
+                [disabled]="logs.length === 0"
+                title="Clear logs">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Clear
+              </button>
+            </div>
+          </div>
+          
+          <div class="logs-content-wrapper">
+            @if (logsLoading && logs.length === 0) {
+              <div class="logs-loading">
+                <p>Loading logs...</p>
+              </div>
+            } @else if (logs.length === 0) {
+              <div class="logs-empty">
+                <p>No logs available</p>
+              </div>
+            } @else {
+              <div class="logs-output" #logsOutput>
+                @for (log of logs; track $index) {
+                  <div class="log-line">{{ log }}</div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'backups') {
+        <div class="backups-placeholder">
+          <p>Backup management will be displayed here</p>
+        </div>
+      }
+    </div>
+  }
+</div>

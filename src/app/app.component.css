@@ -1,0 +1,4 @@
+/* Ensure content area adjusts for logs panel */
+.flex-1 {
+  transition: margin-bottom 0.3s ease-in-out;
+}

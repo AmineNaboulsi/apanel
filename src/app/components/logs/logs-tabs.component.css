@@ -1,0 +1,99 @@
+.logs-tabs-container {
+  background-color: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.logs-tabs-scroll {
+  display: flex;
+  min-width: max-content;
+}
+
+.logs-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  background-color: #f3f4f6;
+  border-right: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  min-width: 150px;
+  max-width: 250px;
+  position: relative;
+}
+
+.logs-tab:hover {
+  background-color: #e5e7eb;
+}
+
+.logs-tab.active {
+  background-color: white;
+  border-bottom: 2px solid #2563eb;
+  font-weight: 500;
+  color: #2563eb;
+}
+
+.logs-tab-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.logs-tab.active .logs-tab-name {
+  color: #2563eb;
+}
+
+.logs-tab-close {
+  width: 1.125rem;
+  height: 1.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  padding: 0;
+  border-radius: 0.25rem;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.logs-tab:hover .logs-tab-close {
+  opacity: 1;
+}
+
+.logs-tab-close:hover {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.logs-tab-close svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* Scrollbar styling */
+.logs-tabs-container::-webkit-scrollbar {
+  height: 4px;
+}
+
+.logs-tabs-container::-webkit-scrollbar-track {
+  background: #f9fafb;
+}
+
+.logs-tabs-container::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 2px;
+}
+
+.logs-tabs-container::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}

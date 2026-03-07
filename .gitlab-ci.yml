@@ -1,0 +1,42 @@
+image: node:20-alpine
+
+before_script:
+  - apk add --no-cache bash curl git
+  - echo "en_US.UTF-8 UTF-8" > /etc/locale.gen
+  - export LANG=en_US.UTF-8
+  - export LANGUAGE=en_US:en
+  - export LC_ALL=en_US.UTF-8
+
+stages:
+  - build
+  - deploy
+
+build_hosting:
+  stage: build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "release"'
+      when: always
+  script:
+    - echo "Installing dependencies"
+    - npm install --legacy-peer-deps
+    - echo "Building Hosting Service"
+    - npm run build -- --configuration production
+    - pwd
+  artifacts:
+    paths:
+      - dist/hosting/browser/
+    expire_in: 1 week
+
+deploy_hosting:
+  stage: deploy
+  image: docker:19.03.12
+  services:
+    - docker:19.03.12-dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "release"'
+      when: always
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE:latest" -f Dockerfile .
+    - docker push "$CI_REGISTRY_IMAGE:latest"

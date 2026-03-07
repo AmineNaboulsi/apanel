@@ -1,0 +1,35 @@
+/* Simple Tooltip Styles */
+.simple-tooltip {
+  padding: 6px 10px;
+  background-color: #1f2937;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease-in-out, transform 0.15s ease-in-out;
+  z-index: 10000;
+}
+
+.simple-tooltip.tooltip-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.simple-tooltip.tooltip-bottom {
+  transform: translateY(4px);
+}
+
+.simple-tooltip.tooltip-bottom.tooltip-visible {
+  transform: translateY(0);
+}
+
+/* Disabled button styling when tooltip is active */
+.tooltip-disabled {
+  opacity: 0.6;
+  filter: grayscale(0.2);
+}

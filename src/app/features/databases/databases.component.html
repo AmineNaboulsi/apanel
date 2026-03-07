@@ -1,0 +1,140 @@
+<div class="databases-page">
+  
+  <!-- CASE 1: User HAS Databases - Management Console Mode -->
+  @if (!loading && hasClusters) {
+    <div class="databases-list-container">
+      <div class="list-header">
+        <h1 class="page-title">Databases</h1>
+        <a *appHasRole="['DATABASE_CREATE', 'DATABASE_MANAGE', 'ADMIN']"
+           routerLink="/databases/create" class="create-button">
+          <svg class="create-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Create Database
+        </a>
+      </div>
+
+      <div class="databases-grid">
+        @for (db of databases; track db.reference || db.id) {
+          <div class="database-card">
+            <div class="card-header">
+              <div class="database-info">
+                @if (getTypeImage(db.type)) {
+                  <img [src]="getTypeImage(db.type)" [alt]="db.type + ' logo'" class="database-icon" />
+                }
+                <div class="database-name-section">
+                  <a [routerLink]="['/databases', db.reference || db.id]" class="database-name-link">
+                    {{ db.name }}
+                  </a>
+                  <div class="database-meta">
+                    <span class="engine-type">{{ getEngineDisplayName(db.type) }}</span>
+                    <span class="meta-separator">•</span>
+                    <span class="database-version">v{{ db.version || 'N/A' }}</span>
+                  </div>
+                </div>
+              </div>
+              <span [class]="'status-badge ' + getStatusColor(db.status)">
+                {{ getDisplayStatus(db) }}
+              </span>
+            </div>
+
+            <div class="card-footer">
+              <div class="footer-item">
+                <svg class="footer-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <span class="footer-text">{{ getFormattedDate(db.createdAt || db.created_at) }}</span>
+              </div>
+              <button class="logs-button" (click)="openShell(db)" title="View Logs">
+                <svg class="logs-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- CASE 2: User Has NO Databases - Onboarding/Marketing Mode -->
+  @if (!loading && !hasClusters) {
+    <!-- Hero Section with Pricing Card -->
+    <div class="hero-section">
+      <div class="hero-content">
+        <div class="hero-left">
+          <h1 class="hero-title">Managed Databases. Simplified.</h1>
+          <p class="hero-description">
+            Let the platform manage the database engines for your applications so you can focus on building.
+          </p>
+        </div>
+        <div class="hero-right">
+          <div class="pricing-card">
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Daily backups with point-in-time recovery</span>
+              </li>
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Logs and queries dashboard</span>
+              </li>
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Automated maintenance</span>
+              </li>
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Seamless vertical scaling</span>
+              </li>
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Data encryption in transit and at rest</span>
+              </li>
+            </ul>
+            <a *appHasRole="['DATABASE_CREATE', 'DATABASE_MANAGE', 'ADMIN']"
+               routerLink="/databases/create" class="pricing-cta-button">
+              Create Database Cluster
+            </a>
+            <p class="pricing-secondary-text">
+              Have an existing database?
+              <a routerLink="/databases/migration" class="migration-link">Learn about our migration options!</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supported Database Engines Section -->
+    <div class="engines-section">
+      <div class="engines-header">
+        <h2 class="engines-section-title">Supported Database Engines</h2>
+        <p class="engines-section-subtitle">We support database engines that meet your business needs.</p>
+      </div>
+      <div class="engines-grid">
+        @for (engine of databaseEngines; track engine.type) {
+          <app-database-engine-card [engine]="engine"></app-database-engine-card>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="clusters-loading">
+      <app-loading-spinner message="Loading databases..." size="medium"></app-loading-spinner>
+    </div>
+  }
+
+</div>
+

@@ -1,0 +1,41 @@
+<div class="logs-panel">
+    <div class="logs-header">
+      <div class="logs-title-section">
+        <h3 class="logs-title">Provisioning Logs</h3>
+        @if (isStreaming) {
+          <span class="streaming-indicator">
+            <span class="streaming-dot"></span>
+            Streaming
+          </span>
+        }
+      </div>
+      @if (logs.length > 0) {
+        <button
+          type="button"
+          class="clear-logs-button"
+          (click)="clearLogs()"
+        >
+          Clear
+        </button>
+      }
+    </div>
+  
+    <div class="logs-content" #logsContainer>
+      @if (logs.length === 0) {
+        <div class="logs-empty">
+          <p class="text-gray-500">No logs available yet. Logs will appear here during provisioning.</p>
+        </div>
+      } @else {
+        <div class="logs-list">
+          @for (log of logs; track log.timestamp + log.message) {
+            <div class="log-entry" [class]="getLogClass(log.level)">
+              <span class="log-icon">{{ getLogIcon(log.level) }}</span>
+              <span class="log-timestamp">{{ log.timestamp | date:'HH:mm:ss.SSS' }}</span>
+              <span class="log-message">{{ log.message }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  

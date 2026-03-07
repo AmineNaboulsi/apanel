@@ -1,0 +1,290 @@
+.logs-terminal-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0; /* critical — prevents flex child from ignoring overflow */
+  overflow: hidden;
+}
+
+.logs-terminal-output {
+  flex: 1;
+  min-height: 0; /* critical — same reason */
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 8px 12px;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  background-color: #0d1117;
+  color: #c9d1d9;
+}
+
+.logs-content {
+  width: 100%;
+  padding: 1rem;
+  background-color: #1a1a1a;
+}
+
+.logs-empty-message {
+  color: #9ca3af;
+  text-align: center;
+  font-style: italic;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  width: 100%;
+  height: 100%;
+}
+
+.logs-line {
+  margin-bottom: 0.25rem;
+  word-break: break-word;
+}
+
+.logs-timestamp {
+  color: #9ca3af;
+  margin-right: 0.5rem;
+}
+
+/* Terminal Footer */
+.logs-terminal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background-color: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.logs-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logs-version {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.logs-container-select {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  background-color: white;
+  font-size: 0.875rem;
+  color: #374151;
+  cursor: pointer;
+  outline: none;
+}
+
+.logs-container-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.logs-footer-center {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  justify-content: center;
+}
+
+.logs-footer-btn {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.logs-btn-primary {
+  background-color: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+
+.logs-btn-primary:hover:not(:disabled) {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.logs-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.logs-btn-primary.active {
+  background-color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.logs-btn-icon {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: white;
+  border: 1px solid #d1d5db;
+  color: #374151;
+}
+
+.logs-btn-icon:hover {
+  background-color: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.logs-btn-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.logs-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #374151;
+  cursor: pointer;
+  margin-left: 0.5rem;
+}
+
+.logs-checkbox {
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+
+.logs-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logs-filter-input {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  background-color: white;
+  font-size: 0.875rem;
+  color: #374151;
+  outline: none;
+  width: 150px;
+}
+
+.logs-filter-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.logs-filter-input::placeholder {
+  color: #9ca3af;
+}
+
+.logs-status-btn {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.logs-status-connected {
+  background-color: #dcfce7;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.logs-status-connecting {
+  background-color: #fef3c7;
+  color: #854d0e;
+  border-color: #fde68a;
+}
+
+.logs-status-disconnected {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.logs-status-btn:hover {
+  opacity: 0.9;
+}
+
+/* Scrollbar styling */
+.logs-terminal-output::-webkit-scrollbar {
+  width: 10px;
+}
+
+.logs-terminal-output::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+.logs-terminal-output::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 5px;
+  border: 2px solid #1a1a1a;
+}
+
+.logs-terminal-output::-webkit-scrollbar-thumb:hover {
+  background: #666;
+}
+
+/* Firefox scrollbar */
+.logs-terminal-output {
+  scrollbar-width: thin;
+  scrollbar-color: #555 #1a1a1a;
+}
+
+/* Scroll to Bottom Button */
+.scroll-to-bottom-btn {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.scroll-to-bottom-btn:hover {
+  background-color: #1d4ed8;
+  transform: scale(1.1);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4);
+}
+
+.scroll-to-bottom-btn:active {
+  transform: scale(0.95);
+}
+
+.scroll-to-bottom-btn svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}

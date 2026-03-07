@@ -1,0 +1,186 @@
+<div class="apps-page">
+  
+  <!-- CASE 1: User HAS Projects - Management Console Mode -->
+  @if (!loading && hasProjects) {
+    <div class="apps-list-container">
+      <div class="list-header">
+        <h1 class="page-title">Application Services</h1>
+        <a *appHasRole="['APP_SERVICE_DEPLOY', 'APP_SERVICE_MANAGE', 'ADMIN']"
+           routerLink="/applications/create" class="create-button">
+          <svg class="create-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Create App Service
+        </a>
+      </div>
+
+      <!-- Filters Section -->
+      <div class="filters-section">
+        <div class="filters-grid">
+          <div class="filter-item">
+            <input
+              type="text"
+              [(ngModel)]="searchTerm"
+              (keyup.enter)="onSearch()"
+              placeholder="Search by name..."
+              class="filter-input">
+          </div>
+          <div class="filter-item">
+            <select
+              [(ngModel)]="deploymentModeFilter"
+              (change)="onSearch()"
+              class="filter-select">
+              <option value="">All Deployment Modes</option>
+              <option value="DOCKER_IMAGE">Docker Image</option>
+              <option value="GITHUB_BUILD">GitHub Build</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <button
+              (click)="onSearch()"
+              class="filter-button">
+              <svg class="filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              Search
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="apps-grid">
+        @for (project of projects; track project.reference || project.id) {
+          <div class="app-card">
+            <div class="card-header">
+              <div class="app-info">
+                <div class="app-icon">
+                  <span class="icon-emoji">{{ getDeploymentModeIcon(project.deployment_mode || 'DOCKER_IMAGE') }}</span>
+                </div>
+                <div class="app-name-section">
+                  <a [routerLink]="['/applications', project.reference || project.id]" class="app-name-link">
+                    {{ project.name }}
+                  </a>
+                  <div class="app-meta">
+                    <span class="deployment-mode">{{ getDeploymentModeDisplayName(project.deployment_mode || 'DOCKER_IMAGE') }}</span>
+                    @if (project.docker_image) {
+                      <span class="meta-separator">•</span>
+                      <span class="docker-image">{{ project.docker_image }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+              <span [class]="'status-badge ' + getStatusColor('active')">
+                Active
+              </span>
+            </div>
+
+            @if (project.description) {
+              <div class="card-description">
+                {{ project.description }}
+              </div>
+            }
+
+            <div class="card-footer">
+              <div class="footer-item">
+                <svg class="footer-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <span class="footer-text">{{ getFormattedDate(project.updatedAt || project.createdAt) }}</span>
+              </div>
+              <button class="logs-button" (click)="openLogs(project)" title="View Logs">
+                <svg class="logs-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Pagination -->
+      @if (totalPages > 1) {
+        <div class="pagination-container">
+          <div class="pagination-info">
+            Showing {{ (currentPage * pageSize) + 1 }} to {{ Math.min((currentPage + 1) * pageSize, totalElements) }} of {{ totalElements }} services
+          </div>
+          <div class="pagination-controls">
+            <button
+              (click)="onPageChange(currentPage - 1)"
+              [disabled]="currentPage === 0"
+              class="pagination-button">
+              Previous
+            </button>
+            <button
+              (click)="onPageChange(currentPage + 1)"
+              [disabled]="currentPage >= totalPages - 1"
+              class="pagination-button">
+              Next
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- CASE 2: User Has NO Projects - Onboarding Mode -->
+  @if (!loading && !hasProjects) {
+    <div class="hero-section">
+      <div class="hero-content">
+        <div class="hero-left">
+          <h1 class="hero-title">Application Services. Deploy with Ease.</h1>
+          <p class="hero-description">
+            Deploy and manage your applications using Docker images or GitHub builds. Scale effortlessly and focus on building.
+          </p>
+        </div>
+        <div class="hero-right">
+          <div class="pricing-card">
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Docker Image and GitHub Build support</span>
+              </li>
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Automatic scaling and load balancing</span>
+              </li>
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Real-time logs and monitoring</span>
+              </li>
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Environment variable management</span>
+              </li>
+              <li class="pricing-feature">
+                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Resource limits and quotas</span>
+              </li>
+            </ul>
+            <a *appHasRole="['APP_SERVICE_DEPLOY', 'APP_SERVICE_MANAGE', 'ADMIN']"
+               routerLink="/applications/create" class="pricing-cta-button">
+              Create App Service
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="apps-loading">
+      <app-loading-spinner message="Loading application services..." size="medium"></app-loading-spinner>
+    </div>
+  }
+
+</div>

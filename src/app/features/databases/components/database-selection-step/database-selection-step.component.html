@@ -1,0 +1,34 @@
+<div class="database-selection-container">
+    <div class="selection-header">
+      <h2 class="selection-title">Select Database Type</h2>
+      <p class="selection-subtitle">Choose the database engine that best fits your application needs</p>
+    </div>
+  
+    <div class="database-options-grid">
+      @for (dbType of databaseTypes; track dbType.type) {
+        <div
+          class="database-option-card"
+          [class.selected]="isSelected(dbType.type)"
+          (click)="selectDatabaseType(dbType.type)"
+        >
+          <div class="database-logo">
+            @if (dbType.imagePath) {
+              <img [src]="dbType.imagePath" [alt]="dbType.displayName + ' logo'" class="database-logo-image" />
+            } @else {
+              <span class="database-logo-emoji">{{ dbType.logo }}</span>
+            }
+          </div>
+          <div class="database-info">
+            <h3 class="database-name">{{ dbType.displayName }}</h3>
+            <span class="database-type-badge">Relational database</span>
+            <p class="database-description">{{ dbType.description }}</p>
+            <div class="database-version-info">
+              <span class="version-label">Version</span>
+              <span class="version-list">{{ dbType.availableVersions.join(', ') }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+  

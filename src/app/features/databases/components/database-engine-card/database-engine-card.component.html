@@ -1,0 +1,28 @@
+<div class="engine-card">
+  <div class="engine-card-content">
+    <div class="engine-logo">
+      <img [src]="engine.logoPath" [alt]="engine.name + ' logo'" class="engine-logo-image" />
+    </div>
+    <div class="engine-info">
+      <h3 class="engine-name">{{ engine.name }}</h3>
+      @if (engine.databaseType) {
+        <span class="engine-type-badge">{{ engine.databaseType }}</span>
+      }
+      <p class="engine-description">{{ engine.description }}</p>
+      @if (engine.versions && engine.versions.length > 0) {
+        <div class="engine-versions">
+          <span class="versions-label">Supported versions:</span>
+          <span class="versions-list">{{ engine.versions.join(', ') }}</span>
+        </div>
+      }
+    </div>
+    <div class="engine-action">
+      <a [routerLink]="engine.route" class="engine-button">
+        Create {{ engine.name }} Cluster
+        <svg class="engine-button-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>

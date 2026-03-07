@@ -1,0 +1,106 @@
+<div class="mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-2xl font-semibold text-gray-900">Provision Database</h1>
+    <p class="text-sm text-gray-500 mt-1">Create a new database instance in minutes</p>
+  </div>
+
+  <!-- Step Tabs -->
+  <div class="flex items-center gap-1 border-b border-gray-200 mb-8">
+    @for (stepNum of [1, 2, 3, 4]; track stepNum) {
+      <button
+        type="button"
+        class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors duration-150"
+        [class.border-blue-600]="currentStep === stepNum"
+        [class.text-blue-600]="currentStep === stepNum"
+        [class.border-transparent]="currentStep !== stepNum"
+        [class.text-gray-400]="!isStepComplete(stepNum) && currentStep !== stepNum"
+        [class.text-gray-600]="isStepComplete(stepNum) && currentStep !== stepNum"
+        [class.cursor-not-allowed]="!isStepAccessible(stepNum)"
+        (click)="goToStep(stepNum)"
+        [disabled]="!isStepAccessible(stepNum)"
+      >
+        @if (isStepComplete(stepNum) && currentStep !== stepNum) {
+          <lucide-icon [img]="CheckCircle2" [size]="15" class="text-blue-500 shrink-0"></lucide-icon>
+        } @else {
+          <span class="text-xs opacity-60">{{ stepNum }}</span>
+        }
+        {{ getStepTitle(stepNum) }}
+      </button>
+    }
+  </div>
+
+  <!-- Step Content -->
+  @if (currentStep === 1) {
+    <app-database-selection-step
+      [selectedType]="selectedDatabaseType"
+      (typeSelected)="onDatabaseTypeSelected($event)">
+    </app-database-selection-step>
+  }
+  @if (currentStep === 2) {
+    <app-database-credentials-step
+      [initialValues]="credentials"
+      (formValid)="onCredentialsFormValid($event)"
+      (formValues)="onCredentialsFormValues($event)">
+    </app-database-credentials-step>
+  }
+  @if (currentStep === 3) {
+    <app-database-resources-step
+      [initialValues]="resources"
+      (formValid)="onResourcesFormValid($event)"
+      (formValues)="onResourcesFormValues($event)">
+    </app-database-resources-step>
+  }
+  @if (currentStep === 4) {
+    <app-database-review-step
+      [payload]="getPayload()"
+      [isSubmitting]="isSubmitting">
+    </app-database-review-step>
+  }
+
+  <!-- Error -->
+  @if (submissionError) {
+    <div class="flex items-center gap-2 mt-4 text-sm text-red-600">
+      <lucide-icon [img]="AlertCircle" [size]="15" class="shrink-0"></lucide-icon>
+      {{ submissionError }}
+    </div>
+  }
+
+  <!-- Actions -->
+  <div class="flex justify-between mt-8 pt-4 border-t border-gray-100">
+    <button
+      type="button"
+      class="text-sm text-gray-500 hover:text-gray-700 disabled:opacity-30 transition-colors"
+      (click)="previousStep()"
+      [disabled]="currentStep === 1 || isSubmitting">
+      ← Back
+    </button>
+
+    @if (currentStep < 4) {
+      <button
+        type="button"
+        class="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg
+               hover:bg-blue-700 disabled:opacity-40 transition-colors"
+        (click)="nextStep()"
+        [disabled]="!canProceedToNextStep() || isSubmitting">
+        Next →
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-blue-600 text-white
+               rounded-lg hover:bg-blue-700 disabled:opacity-40 transition-colors"
+        (click)="onSubmit()"
+        [disabled]="!canSubmit() || isSubmitting">
+        @if (isSubmitting) {
+          <lucide-icon [img]="Loader2" [size]="14" class="animate-spin"></lucide-icon>
+          Provisioning...
+        } @else {
+          Provision Database
+        }
+      </button>
+    }
+  </div>
+
+</div>

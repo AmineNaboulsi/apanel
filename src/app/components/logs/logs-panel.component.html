@@ -1,0 +1,18 @@
+<div 
+  class="logs-panel-container"
+  [class.hidden]="!state.isOpen"
+  [style.height]="getPanelHeight()">
+  
+  <!-- Resize Handle -->
+  <div 
+    class="logs-resize-handle"
+    (mousedown)="startResize($event)"
+    title="Drag to resize">
+  </div>
+
+  <!-- Tabs Component -->
+  <app-logs-tabs></app-logs-tabs>
+
+  <!-- Terminal Component -->
+  <app-logs-terminal></app-logs-terminal>
+</div>
