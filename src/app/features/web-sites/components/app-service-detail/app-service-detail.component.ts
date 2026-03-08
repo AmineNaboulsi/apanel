@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subject, takeUntil, interval } from 'rxjs';
@@ -7,6 +7,7 @@ import { ProjectSummaryResponseDto } from '../../../../services/models/api.model
 import { LoadingSpinnerComponent } from '../../../../components/loading-spinner/loading-spinner.component';
 import { LogPanelService } from '../../../../services/logs/log-panel.service';
 import { HasRoleDirective } from '../../../../directives/has-role.directive';
+import { NotificationService } from '../../../../services/notification.service';
 
 @Component({
   selector: 'app-app-service-detail',
@@ -25,10 +26,10 @@ export class AppServiceDetailComponent implements OnInit, OnDestroy {
   logsError: string | null = null;
   private destroy$ = new Subject<void>();
   private logsPollingInterval?: any;
+  private notificationService = inject(NotificationService);
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router,
     private projectsApi: ProjectsApiService,
     private logPanelService: LogPanelService
   ) {}
@@ -52,23 +53,47 @@ export class AppServiceDetailComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = null;
 
-    this.projectsApi.getProject(ref)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response) => {
-          if (response && response.data) {
-            this.project = response.data;
-          } else {
-            this.error = 'Application service not found';
+    const projectPromise = new Promise<ProjectSummaryResponseDto>((resolve, reject) => {
+      this.projectsApi.getProject(ref)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (response) => {
+            if (response && response.data) {
+              resolve(response.data);
+            } else {
+              reject(new Error('Application service not found'));
+            }
+          },
+          error: (err) => {
+            console.error('Error loading application service:', err);
+            reject(err);
           }
-          this.loading = false;
-        },
-        error: (err) => {
-          console.error('Error loading application service:', err);
-          this.error = err.error?.message || 'Failed to load application service';
-          this.loading = false;
-        }
-      });
+        });
+    });
+
+    this.notificationService.promise(projectPromise, {
+      loading: {
+        title: 'Loading',
+        description: 'Fetching application service details...'
+      },
+      success: (data) => {
+        this.project = data;
+        this.loading = false;
+        return {
+          title: 'Loaded',
+          description: `Application service "${data.name}" loaded successfully`
+        };
+      },
+      error: (err: unknown) => {
+        const error = err as { error?: { message?: string }; message?: string };
+        this.error = error?.error?.message || error?.message || 'Failed to load application service';
+        this.loading = false;
+        return {
+          title: 'Error',
+          description: this.error
+        };
+      }
+    });
   }
 
   setActiveTab(tab: 'overview' | 'metrics' | 'logs' | 'environment'): void {
@@ -98,14 +123,42 @@ export class AppServiceDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  restartService(): void {
-    // TODO: Implement restart
-    console.log('Restart service:', this.project?.name);
+  async restartService(): Promise<void> {
+    if (!this.project) return;
+    
+    await this.notificationService.info({
+      title: 'Restarting',
+      description: `Restarting service "${this.project.name}"...`,
+      duration: 2000
+    });
+    
+    // TODO: Implement restart API call
+    console.log('Restart service:', this.project.name);
+    
+    // Example: After API call succeeds
+    // await this.notificationService.success({
+    //   title: 'Restarted',
+    //   description: `Service "${this.project.name}" has been restarted`
+    // });
   }
 
-  stopService(): void {
-    // TODO: Implement stop
-    console.log('Stop service:', this.project?.name);
+  async stopService(): Promise<void> {
+    if (!this.project) return;
+    
+    await this.notificationService.warning({
+      title: 'Stopping',
+      description: `Stopping service "${this.project.name}"...`,
+      duration: 2000
+    });
+    
+    // TODO: Implement stop API call
+    console.log('Stop service:', this.project.name);
+    
+    // Example: After API call succeeds
+    // await this.notificationService.success({
+    //   title: 'Stopped',
+    //   description: `Service "${this.project.name}" has been stopped`
+    // });
   }
 
   getStatusColor(status: string | undefined): string {
@@ -155,26 +208,51 @@ export class AppServiceDetailComponent implements OnInit, OnDestroy {
     this.logsLoading = true;
     this.logsError = null;
 
-    this.projectsApi.getProjectLogs(this.project.reference, 100)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (logText: string) => {
-          this.logsLoading = false;
-          // Split logs by newline and filter empty lines
-          this.logs = logText
-            .split('\n')
-            .filter(line => line.trim().length > 0);
-          
-          // Start polling for new logs
-          this.startLogsPolling();
-        },
-        error: (error) => {
-          console.error('Error loading logs:', error);
-          this.logsLoading = false;
-          this.logsError = error.error?.message || 'Failed to load logs';
-          this.logs = [];
-        }
-      });
+    const logsPromise = new Promise<string>((resolve, reject) => {
+      this.projectsApi.getProjectLogs(this.project!.reference, 100)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (logText: string) => {
+            resolve(logText);
+          },
+          error: (error) => {
+            console.error('Error loading logs:', error);
+            reject(error);
+          }
+        });
+    });
+
+    this.notificationService.promise(logsPromise, {
+      loading: {
+        title: 'Loading Logs',
+        description: 'Fetching application logs...'
+      },
+      success: (logText: string) => {
+        this.logsLoading = false;
+        // Split logs by newline and filter empty lines
+        this.logs = logText
+          .split('\n')
+          .filter(line => line.trim().length > 0);
+        
+        // Start polling for new logs
+        this.startLogsPolling();
+        
+        return {
+          title: 'Logs Loaded',
+          description: `Loaded ${this.logs.length} log entries`
+        };
+      },
+      error: (err: unknown) => {
+        this.logsLoading = false;
+        const error = err as { error?: { message?: string }; message?: string };
+        this.logsError = error?.error?.message || error?.message || 'Failed to load logs';
+        this.logs = [];
+        return {
+          title: 'Logs Error',
+          description: this.logsError
+        };
+      }
+    });
   }
 
   private startLogsPolling(): void {
