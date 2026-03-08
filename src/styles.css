@@ -3,3 +3,6 @@
 
 /* Global tooltip styles */
 @import "./app/directives/tooltip.directive.css";
+
+/* Sileo notifications styles */
+@import "sileo/styles.css";
